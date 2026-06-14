@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户评价/投诉 - 驿站助手 Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <iconify-icon icon="lucide:package" width="28" height="28"></iconify-icon>
+                    <span class="logo-text">驿站助手 Pro</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-send-group" onclick="toggleNavGroup('send')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-exception-group">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item" id="nav-exception-list">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item" id="nav-exception-report">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item active" id="nav-exception-feedback">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">用户评价/投诉</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 统计卡片 -->
+                <div class="stats-grid" style="margin-bottom: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">总评价数</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">好评</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">中评</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">差评/投诉</div>
+                    </div>
+                </div>
+
+                <!-- 评价列表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">用户评价列表</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>用户</th>
+                                    <th>评分</th>
+                                    <th>评价内容</th>
+                                    <th>快递单号</th>
+                                    <th>评价时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>张** 138****1234</td>
+                                    <td>
+                                        <div class="star-rating">
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                        </div>
+                                    </td>
+                                    <td>服务很好，取件很快</td>
+                                    <td style="font-family: monospace;">SF1423889012</td>
+                                    <td style="color: #64748b;">2024-05-18 10:30</td>
+                                </tr>
+                                <tr>
+                                    <td>李** 139****5678</td>
+                                    <td>
+                                        <div class="star-rating">
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #cbd5e1;"></iconify-icon>
+                                        </div>
+                                    </td>
+                                    <td>还不错，希望下次更快一点</td>
+                                    <td style="font-family: monospace;">YT20240518002</td>
+                                    <td style="color: #64748b;">2024-05-18 09:15</td>
+                                </tr>
+                                <tr>
+                                    <td>王** 135****9999</td>
+                                    <td>
+                                        <div class="star-rating">
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #fbbf24;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #cbd5e1;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #cbd5e1;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #cbd5e1;"></iconify-icon>
+                                            <iconify-icon icon="lucide:star" width="16" height="16" style="color: #cbd5e1;"></iconify-icon>
+                                        </div>
+                                    </td>
+                                    <td>包裹存放时间太长，收费不合理</td>
+                                    <td style="font-family: monospace;">ZTO887219934</td>
+                                    <td style="color: #64748b;">2024-05-17 16:20</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 投诉列表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">用户投诉建议</h3>
+                        <select class="form-select" style="width: 140px;" id="complaintStatus">
+                            <option value="">全部状态</option>
+                            <option value="pending">待回复</option>
+                            <option value="replied">已回复</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>投诉编号</th>
+                                    <th>用户</th>
+                                    <th>投诉内容</th>
+                                    <th>状态</th>
+                                    <th>提交时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="complaintList">
+                                <tr>
+                                    <td style="color: #94a3b8;">#CMP2024051801</td>
+                                    <td>赵** 136****8888</td>
+                                    <td>建议增加夜间取件服务</td>
+                                    <td><span class="status-badge warning"><span class="status-dot"></span>待回复</span></td>
+                                    <td style="color: #64748b;">2024-05-18 11:30</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="replyComplaint('CMP2024051801')">
+                                            回复
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #94a3b8;">#CMP2024051702</td>
+                                    <td>刘** 137****7777</td>
+                                    <td>希望能提供短信提醒服务</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已回复</span></td>
+                                    <td style="color: #64748b;">2024-05-17 14:20</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="viewReply('CMP2024051702')">
+                                            查看
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+
+        function replyComplaint(id) {
+            const content = prompt('请输入回复内容：');
+            if (content && content.trim()) {
+                Toast.success('回复成功');
+            }
+        }
+
+        function viewReply(id) {
+            Toast.info(`查看投诉 ${id} 的回复详情`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存盘点 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+        .shelf-info {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 16px;
+            display: none;
+            margin-bottom: 16px;
+        }
+        .shelf-info.show {
+            display: block;
+        }
+        .shelf-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 14px;
+        }
+        .shelf-label {
+            color: #64748b;
+        }
+        .shelf-value {
+            font-weight: 600;
+        }
+        .diff-positive {
+            color: #dc2626;
+        }
+        .diff-negative {
+            color: #16a34a;
+        }
+        @media (max-width: 768px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <a href="send.html" class="nav-item" id="nav-send">
+                    <iconify-icon icon="lucide:send"></iconify-icon>
+                    <span>寄件管理</span>
+                </a>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <a href="exception.html" class="nav-item" id="nav-exception">
+                    <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                    <span>异常管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">库存盘点</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="two-col">
+                    <!-- 左侧：盘点操作区 -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">发起盘点</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">选择盘点货架</label>
+                                    <select class="form-select" id="shelfSelect" onchange="loadShelfInfo()">
+                                        <option value="">-- 请选择货架 --</option>
+                                        <option value="A-01">A-01 生鲜冷藏区</option>
+                                        <option value="A-02">A-02 生鲜冷藏区</option>
+                                        <option value="A-12">A-12 生鲜冷藏区</option>
+                                        <option value="B-01">B-01 普通包裹区</option>
+                                        <option value="B-08">B-08 普通包裹区</option>
+                                        <option value="B-15">B-15 普通包裹区</option>
+                                        <option value="C-01">C-01 大件物品区</option>
+                                        <option value="C-03">C-03 大件物品区</option>
+                                    </select>
+                                </div>
+
+                                <div class="shelf-info" id="shelfInfo">
+                                    <div class="shelf-row">
+                                        <span class="shelf-label">货架编号</span>
+                                        <span class="shelf-value" id="si-id">B-08</span>
+                                    </div>
+                                    <div class="shelf-row">
+                                        <span class="shelf-label">货架类型</span>
+                                        <span class="shelf-value" id="si-type">普通包裹区</span>
+                                    </div>
+                                    <div class="shelf-row">
+                                        <span class="shelf-label">总容量</span>
+                                        <span class="shelf-value" id="si-capacity">200 件</span>
+                                    </div>
+                                    <div class="shelf-row">
+                                        <span class="shelf-label">系统记录数</span>
+                                        <span class="shelf-value" style="color: #3b82f6;" id="si-system">145 件</span>
+                                    </div>
+                                    <div class="shelf-row">
+                                        <span class="shelf-label">剩余可用</span>
+                                        <span class="shelf-value" style="color: #16a34a;" id="si-remain">55 件</span>
+                                    </div>
+                                    <div class="stat-progress" style="margin-top: 12px;">
+                                        <div class="stat-progress-bar" id="si-progress" style="width: 72.5%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">实际盘点数量</label>
+                                    <input type="number" class="form-input" id="actualCount" placeholder="请输入实际清点数量">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">差异备注（可选）</label>
+                                    <textarea class="form-input" id="diffRemark" rows="2" placeholder="如有数量差异，请说明原因"></textarea>
+                                </div>
+
+                                <button class="btn btn-dark btn-block" onclick="submitAudit()">
+                                    <iconify-icon icon="lucide:check"></iconify-icon>
+                                    提交盘点记录
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：盘点记录列表 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">历史盘点记录</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>盘点编号</th>
+                                        <th>货架号</th>
+                                        <th>系统数</th>
+                                        <th>实盘数</th>
+                                        <th>差异</th>
+                                        <th>盘点人</th>
+                                        <th>时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-list">
+                                    <tr>
+                                        <td style="color: #94a3b8;">#AD2024051701</td>
+                                        <td><strong>B-08</strong></td>
+                                        <td>45</td>
+                                        <td>45</td>
+                                        <td><span class="diff-negative">无差异</span></td>
+                                        <td>张三</td>
+                                        <td style="color: #64748b;">昨日 17:00</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #94a3b8;">#AD2024051702</td>
+                                        <td><strong>A-05</strong></td>
+                                        <td>30</td>
+                                        <td>29</td>
+                                        <td><span class="diff-positive">-1（异常）</span></td>
+                                        <td>李四</td>
+                                        <td style="color: #64748b;">昨日 17:30</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #94a3b8;">#AD2024051601</td>
+                                        <td><strong>C-03</strong></td>
+                                        <td>12</td>
+                                        <td>12</td>
+                                        <td><span class="diff-negative">无差异</span></td>
+                                        <td>王五</td>
+                                        <td style="color: #64748b;">2天前 09:00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 模拟货架数据
+        const shelfData = {
+            'A-01': { type: '生鲜冷藏区', capacity: 50, system: 32, remain: 18 },
+            'A-02': { type: '生鲜冷藏区', capacity: 50, system: 28, remain: 22 },
+            'A-12': { type: '生鲜冷藏区', capacity: 50, system: 42, remain: 8 },
+            'B-01': { type: '普通包裹区', capacity: 200, system: 156, remain: 44 },
+            'B-08': { type: '普通包裹区', capacity: 200, system: 145, remain: 55 },
+            'B-15': { type: '普通包裹区', capacity: 200, system: 132, remain: 68 },
+            'C-01': { type: '大件物品区', capacity: 30, system: 8, remain: 22 },
+            'C-03': { type: '大件物品区', capacity: 30, system: 15, remain: 15 }
+        };
+
+        function loadShelfInfo() {
+            const shelfId = document.getElementById('shelfSelect').value;
+            const infoPanel = document.getElementById('shelfInfo');
+
+            if (!shelfId) {
+                infoPanel.classList.remove('show');
+                return;
+            }
+
+            const data = shelfData[shelfId];
+            document.getElementById('si-id').textContent = shelfId;
+            document.getElementById('si-type').textContent = data.type;
+            document.getElementById('si-capacity').textContent = data.capacity + ' 件';
+            document.getElementById('si-system').textContent = data.system + ' 件';
+            document.getElementById('si-remain').textContent = data.remain + ' 件';
+            document.getElementById('si-progress').style.width = (data.system / data.capacity * 100) + '%';
+
+            infoPanel.classList.add('show');
+        }
+
+        async function submitAudit() {
+            const shelfId = document.getElementById('shelfSelect').value;
+            const actualCount = document.getElementById('actualCount').value.trim();
+            const remark = document.getElementById('diffRemark').value.trim();
+
+            if (!shelfId) {
+                Toast.error('请选择盘点货架');
+                return;
+            }
+            if (!actualCount) {
+                Toast.error('请输入实际盘点数量');
+                return;
+            }
+
+            const systemCount = shelfData[shelfId].system;
+            const diff = parseInt(actualCount) - systemCount;
+
+            // 对接后端时调用真实API
+            // const result = await API.inventory.submitAudit({
+            //     shelfId,
+            //     systemCount,
+            //     actualCount: parseInt(actualCount),
+            //     diff,
+            //     remark
+            // });
+
+            // 添加到记录列表
+            const list = document.getElementById('audit-list');
+            const newRow = document.createElement('tr');
+            newRow.className = 'animate-in';
+
+            let diffText;
+            if (diff === 0) {
+                diffText = '<span class="diff-negative">无差异</span>';
+            } else if (diff > 0) {
+                diffText = `<span class="diff-positive">+${diff}（异常）</span>`;
+            } else {
+                diffText = `<span class="diff-positive">${diff}（异常）</span>`;
+            }
+
+            const auditId = '#AD' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + String(Math.floor(Math.random() * 100)).padStart(2, '0');
+
+            newRow.innerHTML = `
+                <td style="color: #94a3b8;">${auditId}</td>
+                <td><strong>${shelfId}</strong></td>
+                <td>${systemCount}</td>
+                <td>${actualCount}</td>
+                <td>${diffText}</td>
+                <td>当前用户</td>
+                <td style="color: #64748b;">刚刚</td>
+            `;
+            list.insertBefore(newRow, list.firstChild);
+
+            Toast.success('盘点记录提交成功');
+
+            // 重置表单
+            document.getElementById('shelfSelect').value = '';
+            document.getElementById('actualCount').value = '';
+            document.getElementById('diffRemark').value = '';
+            document.getElementById('shelfInfo').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

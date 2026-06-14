@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户信息 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .sub-tab-container {
+            margin-bottom: 20px;
+        }
+        .sub-tab-header {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+        }
+        .sub-tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+        .sub-tab-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        .sub-tab-btn.active {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .search-bar .form-input {
+            max-width: 320px;
+        }
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .pagination .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #475569;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .pagination .page-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        .pagination .page-btn.active {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        .pagination .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pagination .page-info {
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-send-group" onclick="toggleNavGroup('send')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-user-group" onclick="toggleNavGroup('user')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:users"></iconify-icon>
+                            <span>用户信息</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-user-content">
+                        <a href="javascript:void(0)" class="nav-sub-item active" id="nav-user-employee" onclick="switchSubTab('employee')">
+                            <iconify-icon icon="lucide:user-check" width="14" height="14"></iconify-icon>
+                            <span>员工（U）</span>
+                        </a>
+                        <a href="javascript:void(0)" class="nav-sub-item" id="nav-user-customer" onclick="switchSubTab('customer')">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>用户（C）</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">用户信息</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">用户信息</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- 子 Tab：员工 / 用户 -->
+                        <div class="sub-tab-container">
+                            <div class="sub-tab-header">
+                                <button class="sub-tab-btn active" id="tabEmployee" onclick="switchSubTab('employee')">
+                                    <iconify-icon icon="lucide:user-check" width="16" height="16"></iconify-icon>
+                                    员工（U）
+                                </button>
+                                <button class="sub-tab-btn" id="tabCustomer" onclick="switchSubTab('customer')">
+                                    <iconify-icon icon="lucide:user" width="16" height="16"></iconify-icon>
+                                    用户（C）
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 搜索栏 -->
+                        <div class="search-bar">
+                            <input type="text" class="form-input" id="searchInput" placeholder="搜索编号 / 姓名 / 手机号 / 住址" oninput="onSearch()">
+                            <button class="btn btn-outline" onclick="clearSearch()">
+                                <iconify-icon icon="lucide:x"></iconify-icon>
+                                清除
+                            </button>
+                        </div>
+
+                        <!-- 表格 -->
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>编号</th>
+                                        <th>姓名</th>
+                                        <th>手机号</th>
+                                        <th>住址</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userTableBody">
+                                    <!-- 动态渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分页 -->
+                        <div class="pagination" id="pagination">
+                            <!-- 动态渲染 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const mockUserData = [
+            { id: 1,  no: 'U100001', name: 'wzz', phone: '13800138001', password: '123456', address: '北京市朝阳区建国路 88 号',   role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 2,  no: 'U100002', name: 'wjs', phone: '13900139002', password: '123456', address: '北京市海淀区中关村大街 1',    role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 3,  no: 'U100003', name: 'zby', phone: '13700137003', password: '123456', address: '北京市西城区西直门外大街',     role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 4,  no: 'U100004', name: 'xrq', phone: '13200165019', password: '123456', address: '',                              role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 5,  no: 'C200001', name: '王五', phone: '13600136000', password: '',       address: '北京市东城区东长安街 1 号',    role: 0, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 6,  no: 'C200002', name: '孙倩', phone: '13500135000', password: '',       address: '',                              role: 0, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 7,  no: 'C200003', name: '周吉', phone: '13400134000', password: '',       address: '',                              role: 0, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 8,  no: 'U100005', name: 'lily',phone: '15800158001', password: '123456', address: '上海市浦东新区世纪大道 100 号', role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 9,  no: 'U100006', name: 'tom', phone: '15900159002', password: '123456', address: '广州市天河区天河路 385 号',      role: 1, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 10, no: 'C200004', name: '赵六', phone: '13300133001', password: '',       address: '深圳市南山区科技园南路 1 号',  role: 0, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 11, no: 'C200005', name: '钱七', phone: '13100131002', password: '',       address: '杭州市西湖区文三路 478 号',     role: 0, status: 1, createTime: '2026-06-12 09:28:05' },
+            { id: 12, no: 'C200006', name: '吴九', phone: '13000130003', password: '',       address: '',                              role: 0, status: 0, createTime: '2026-06-12 09:28:05' },
+            { id: 13, no: 'U100007', name: 'jack',phone: '15700157004', password: '123456', address: '成都市武侯区人民南路四段 1 号',  role: 1, status: 0, createTime: '2026-06-12 09:28:05' }
+        ];
+
+        const PAGE_SIZE = 5;
+        let currentRole = 1;      // 1=员工, 0=客户
+        let currentPage = 1;
+        let searchKeyword = '';
+
+        function switchSubTab(type) {
+            currentRole = (type === 'employee') ? 1 : 0;
+            currentPage = 1;
+            document.getElementById('searchInput').value = '';
+            searchKeyword = '';
+
+            // 更新内容区 Tab 按钮
+            document.getElementById('tabEmployee').classList.toggle('active', type === 'employee');
+            document.getElementById('tabCustomer').classList.toggle('active', type === 'customer');
+
+            // 更新侧边栏导航高亮
+            document.getElementById('nav-user-employee').classList.toggle('active', type === 'employee');
+            document.getElementById('nav-user-customer').classList.toggle('active', type === 'customer');
+
+            renderTable();
+            renderPagination();
+        }
+
+        function onSearch() {
+            searchKeyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            currentPage = 1;
+            renderTable();
+            renderPagination();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchKeyword = '';
+            currentPage = 1;
+            renderTable();
+            renderPagination();
+        }
+
+        function getFilteredData() {
+            let data = mockUserData.filter(u => u.role === currentRole);
+
+            if (searchKeyword) {
+                data = data.filter(u =>
+                    u.no.toLowerCase().includes(searchKeyword) ||
+                    u.name.toLowerCase().includes(searchKeyword) ||
+                    u.phone.includes(searchKeyword) ||
+                    u.address.toLowerCase().includes(searchKeyword)
+                );
+            }
+            return data;
+        }
+
+        function renderTable() {
+            const filtered = getFilteredData();
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageData = filtered.slice(start, start + PAGE_SIZE);
+
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 40px;">暂无数据</td></tr>`;
+                return;
+            }
+
+            pageData.forEach(user => {
+                const roleName = user.role === 1 ? '员工' : '客户';
+                const statusHtml = user.status === 1
+                    ? '<span class="status-badge success"><span class="status-dot"></span>正常</span>'
+                    : '<span class="status-badge danger"><span class="status-dot"></span>禁用</span>';
+                const address = user.address || '<span style="color: #94a3b8;">—</span>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: monospace;">${user.no}</td>
+                    <td>${user.name}</td>
+                    <td>${user.phone}</td>
+                    <td>${address}</td>
+                    <td>${roleName}</td>
+                    <td>${statusHtml}</td>
+                    <td style="color: #64748b;">${user.createTime}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderPagination() {
+            const filtered = getFilteredData();
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+            const container = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // 上一页
+            html += `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                <iconify-icon icon="lucide:chevron-left" width="16" height="16"></iconify-icon>
+            </button>`;
+
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                // 显示逻辑：首页、末页、当前页附近
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span class="page-info">...</span>`;
+                }
+            }
+
+            // 下一页
+            html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                <iconify-icon icon="lucide:chevron-right" width="16" height="16"></iconify-icon>
+            </button>`;
+
+            html += `<span class="page-info">共 ${filtered.length} 条</span>`;
+
+            container.innerHTML = html;
+        }
+
+        function goPage(page) {
+            const filtered = getFilteredData();
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+            renderPagination();
+        }
+
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            switchSubTab('employee');
+        });
+    </script>
+</body>
+</html>

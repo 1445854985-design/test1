@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寄件记录 - 驿站助手 Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <iconify-icon icon="lucide:package" width="28" height="28"></iconify-icon>
+                    <span class="logo-text">驿站助手 Pro</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-send-group">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item" id="nav-send-personal">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item" id="nav-send-batch">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item active" id="nav-send-records">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">寄件记录</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">寄件记录查询</h3>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" class="form-input" id="searchOrder" placeholder="输入运单号或手机号" style="width: 240px;">
+                            <button class="btn btn-primary" onclick="searchOrder()">
+                                <iconify-icon icon="lucide:search"></iconify-icon>
+                                搜索
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>运单号</th>
+                                    <th>寄件人</th>
+                                    <th>收件人</th>
+                                    <th>快递公司</th>
+                                    <th>重量</th>
+                                    <th>运费</th>
+                                    <th>状态</th>
+                                    <th>下单时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderList">
+                                <tr>
+                                    <td style="font-family: monospace;">SF20240518001</td>
+                                    <td>张* 138****1234</td>
+                                    <td>李* 139****5678</td>
+                                    <td><span class="type-badge normal">顺丰速运</span></td>
+                                    <td>2.5 kg</td>
+                                    <td style="color: #dc2626;">¥18.00</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已揽收</span></td>
+                                    <td style="color: #64748b;">2024-05-18 10:30</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: monospace;">YT20240518002</td>
+                                    <td>王* 135****9999</td>
+                                    <td>赵* 136****8888</td>
+                                    <td><span class="type-badge fresh">圆通速递</span></td>
+                                    <td>1.0 kg</td>
+                                    <td style="color: #dc2626;">¥10.00</td>
+                                    <td><span class="status-badge info"><span class="status-dot"></span>待揽收</span></td>
+                                    <td style="color: #64748b;">2024-05-18 09:15</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family: monospace;">JD20240518003</td>
+                                    <td>刘* 137****7777</td>
+                                    <td>陈* 138****6666</td>
+                                    <td><span class="type-badge large">京东物流</span></td>
+                                    <td>5.0 kg</td>
+                                    <td style="color: #dc2626;">¥35.00</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已签收</span></td>
+                                    <td style="color: #64748b;">2024-05-17 16:20</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+
+        function searchOrder() {
+            const keyword = document.getElementById('searchOrder').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#orderList tr');
+            
+            rows.forEach(row => {
+                const waybill = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                const sender = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const receiver = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                
+                if (!keyword || waybill.includes(keyword) || sender.includes(keyword) || receiver.includes(keyword)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

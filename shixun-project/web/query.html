@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递查询 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            max-width: 700px;
+            margin-bottom: 32px;
+        }
+        .result-area {
+            display: none;
+        }
+        .result-area.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+        .package-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+        .info-label {
+            color: #64748b;
+        }
+        .info-value {
+            font-weight: 500;
+        }
+        .info-value.code {
+            color: #3b82f6;
+            font-weight: 600;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .reminder-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+        .reminder-title {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .reminder-text {
+            font-weight: 500;
+        }
+        .empty-result {
+            padding: 60px 20px;
+            text-align: center;
+            display: none;
+        }
+        .empty-result.show {
+            display: block;
+        }
+        @media (max-width: 768px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <a href="send.html" class="nav-item" id="nav-send">
+                    <iconify-icon icon="lucide:send"></iconify-icon>
+                    <span>寄件管理</span>
+                </a>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <a href="exception.html" class="nav-item" id="nav-exception">
+                    <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                    <span>异常管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">快递查询</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 搜索栏 -->
+                <div class="card">
+                    <div class="card-body">
+                        <div style="display: flex; gap: 12px;">
+                            <select class="form-select" id="searchType" style="max-width: 140px;">
+                                <option value="packageId">快递单号</option>
+                                <option value="phone">手机号</option>
+                                <option value="code">取件码</option>
+                            </select>
+                            <div style="flex: 1; position: relative;">
+                                <iconify-icon icon="lucide:search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></iconify-icon>
+                                <input type="text" class="form-input" id="searchKeyword" placeholder="输入查询内容..." style="padding-left: 40px;">
+                            </div>
+                            <button class="btn btn-primary" onclick="searchPackage()">
+                                <iconify-icon icon="lucide:search"></iconify-icon>
+                                搜索
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 查询结果 -->
+                <div class="result-area" id="result-area">
+                    <div class="two-col">
+                        <!-- 左侧：包裹信息 -->
+                        <div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">包裹信息</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="package-info">
+                                        <span class="info-label">当前状态</span>
+                                        <span class="status-badge success"><span class="status-dot"></span>驿站存件中</span>
+                                    </div>
+                                    <div class="package-info">
+                                        <span class="info-label">包裹单号</span>
+                                        <span class="info-value" style="font-family: monospace;" id="res-packageId">SF1423889012</span>
+                                    </div>
+                                    <div class="package-info">
+                                        <span class="info-label">收件人</span>
+                                        <span class="info-value" id="res-receiver">王* (135****0001)</span>
+                                    </div>
+                                    <div class="package-info">
+                                        <span class="info-label">所在货架</span>
+                                        <span class="info-value" id="res-shelf">B-08 (普通区)</span>
+                                    </div>
+                                    <div class="package-info">
+                                        <span class="info-label">入库时间</span>
+                                        <span class="info-value" id="res-intime">2024-05-18 10:45</span>
+                                    </div>
+                                    <div class="package-info" style="border-bottom: none;">
+                                        <span class="info-label">取件码</span>
+                                        <span class="info-value code" id="res-code">12-3-405</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reminder-card">
+                                <div class="reminder-title">温馨提示</div>
+                                <div class="reminder-text">
+                                    该包裹已在库 <span id="res-hours">6</span> 小时，请提醒用户及时领取。
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：物流轨迹 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">物流轨迹</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline">
+                                    <div class="timeline-item active">
+                                        <div class="timeline-title">已入库，等待取件</div>
+                                        <div class="timeline-content">包裹已由驿站人员 [张三] 扫码入库，存放在 B-08 货架。</div>
+                                        <div class="timeline-time">2024-05-18 10:45:22</div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-title">到达驿站</div>
+                                        <div class="timeline-content">包裹已送达 [翻斗花园驿站]，等待分拣入库。</div>
+                                        <div class="timeline-time">2024-05-18 09:15:00</div>
+                                    </div>
+                                    <div class="timeline-item" style="opacity: 0.6;">
+                                        <div class="timeline-title">运输中</div>
+                                        <div class="timeline-content">包裹离开 [上海分拣中心]，前往 [北京分拨中心]。</div>
+                                        <div class="timeline-time">2024-05-17 22:00:00</div>
+                                    </div>
+                                    <div class="timeline-item" style="opacity: 0.4;">
+                                        <div class="timeline-title">商家已发货</div>
+                                        <div class="timeline-content">商家已揽收，快递员正在赶往揽收点。</div>
+                                        <div class="timeline-time">2024-05-17 14:30:00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 无结果 -->
+                <div class="empty-result" id="empty-result">
+                    <div class="empty-state">
+                        <iconify-icon icon="lucide:package-x" width="64" height="64" style="color: #cbd5e1; margin-bottom: 16px;"></iconify-icon>
+                        <h3 style="color: #1e293b; margin-bottom: 8px;">未找到该包裹</h3>
+                        <p style="color: #64748b;">请检查输入的单号或手机号是否正确</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function searchPackage() {
+            const type = document.getElementById('searchType').value;
+            const keyword = document.getElementById('searchKeyword').value.trim();
+
+            if (!Validator.required(keyword, '请输入查询内容')) return;
+
+            // 对接后端时调用真实API
+            // const result = await API.query.search(keyword, type);
+            // if (result.success) {
+            //     showResult(result.data);
+            // } else {
+            //     showEmpty();
+            // }
+
+            // 模拟：只要输入长度大于5，就显示结果
+            if (keyword.length >= 5) {
+                showResult({
+                    packageId: keyword,
+                    receiver: '王*',
+                    phone: '135****0001',
+                    shelf: 'B-08',
+                    shelfType: '普通区',
+                    inTime: DateTime.formatDate() + ' 10:45',
+                    status: 'storing',
+                    code: Utils.generatePickupCode(),
+                    hours: 6
+                });
+            } else {
+                showEmpty();
+            }
+        }
+
+        function showResult(data) {
+            document.getElementById('res-packageId').textContent = data.packageId;
+            document.getElementById('res-receiver').textContent = `${data.receiver} (${data.phone})`;
+            document.getElementById('res-shelf').textContent = `${data.shelf} (${data.shelfType})`;
+            document.getElementById('res-intime').textContent = data.inTime;
+            document.getElementById('res-code').textContent = Utils.formatCode(data.code);
+            document.getElementById('res-hours').textContent = data.hours;
+
+            document.getElementById('result-area').classList.add('show');
+            document.getElementById('empty-result').classList.remove('show');
+        }
+
+        function showEmpty() {
+            document.getElementById('result-area').classList.remove('show');
+            document.getElementById('empty-result').classList.add('show');
+        }
+    </script>
+</body>
+</html>

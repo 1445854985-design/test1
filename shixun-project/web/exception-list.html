@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>异常列表 - 驿站助手 Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <iconify-icon icon="lucide:package" width="28" height="28"></iconify-icon>
+                    <span class="logo-text">驿站助手 Pro</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-send-group" onclick="toggleNavGroup('send')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-exception-group">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item active" id="nav-exception-list">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item" id="nav-exception-report">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item" id="nav-exception-feedback">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">异常列表</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 子选项卡 -->
+                <div class="sub-tab-container">
+                    <div class="sub-tab-header">
+                        <button class="sub-tab-btn active" onclick="switchExceptionTab('total')">
+                            <iconify-icon icon="lucide:layers" width="14" height="14"></iconify-icon>
+                            总计
+                        </button>
+                        <button class="sub-tab-btn" onclick="switchExceptionTab('expired')">
+                            <iconify-icon icon="lucide:clock" width="14" height="14"></iconify-icon>
+                            逾期
+                        </button>
+                        <button class="sub-tab-btn" onclick="switchExceptionTab('damaged')">
+                            <iconify-icon icon="lucide:box" width="14" height="14"></iconify-icon>
+                            破损
+                        </button>
+                        <button class="sub-tab-btn" onclick="switchExceptionTab('wrong')">
+                            <iconify-icon icon="lucide:arrow-left-right" width="14" height="14"></iconify-icon>
+                            错发
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 搜索和筛选 -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <div class="card-body" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <input type="text" class="form-input" id="searchKeyword" placeholder="搜索单号、编号、上报人...">
+                        </div>
+                        <select class="form-select" id="filterStatus" style="width: 140px;">
+                            <option value="">全部状态</option>
+                            <option value="pending">待处理</option>
+                            <option value="processing">处理中</option>
+                            <option value="resolved">已解决</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="searchException()">
+                            <iconify-icon icon="lucide:search"></iconify-icon>
+                            搜索
+                        </button>
+                        <button class="btn btn-outline" onclick="resetSearch()">
+                            <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
+                            重置
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 数据卡片 -->
+                <div class="stats-grid" style="margin-bottom: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total">6</div>
+                        <div class="stat-label">总异常数</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-value" id="stat-expired">2</div>
+                        <div class="stat-label">逾期未取</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-value" id="stat-damaged">2</div>
+                        <div class="stat-label">包裹破损</div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-value" id="stat-wrong">2</div>
+                        <div class="stat-label">错发错派</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">异常记录列表</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>异常编号</th>
+                                    <th>快递单号</th>
+                                    <th>异常类型</th>
+                                    <th>描述</th>
+                                    <th>上报人</th>
+                                    <th>状态</th>
+                                    <th>上报时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exceptionList">
+                                <tr data-type="expired">
+                                    <td style="color: #94a3b8;">#EX2024051801</td>
+                                    <td style="font-family: monospace;">YT2024051801</td>
+                                    <td><span class="type-badge fresh">逾期未取</span></td>
+                                    <td>超过 7 天未取件</td>
+                                    <td>李四</td>
+                                    <td><span class="status-badge warning"><span class="status-dot"></span>待处理</span></td>
+                                    <td style="color: #64748b;">2024-05-18 10:30</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="handleException('EX2024051801')">
+                                            处理
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-type="damaged">
+                                    <td style="color: #94a3b8;">#EX2024051802</td>
+                                    <td style="font-family: monospace;">SF1423889012</td>
+                                    <td><span class="type-badge normal">包裹破损</span></td>
+                                    <td>外包装轻微破损</td>
+                                    <td>张三</td>
+                                    <td><span class="status-badge info"><span class="status-dot"></span>处理中</span></td>
+                                    <td style="color: #64748b;">2024-05-17 15:20</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="handleException('EX2024051802')">
+                                            处理
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-type="wrong">
+                                    <td style="color: #94a3b8;">#EX2024051803</td>
+                                    <td style="font-family: monospace;">ZTO887219934</td>
+                                    <td><span class="type-badge large">错发错派</span></td>
+                                    <td>地址错误，已转派</td>
+                                    <td>王五</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已解决</span></td>
+                                    <td style="color: #64748b;">2024-05-16 09:15</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="viewDetail('EX2024051803')">
+                                            查看
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-type="expired">
+                                    <td style="color: #94a3b8;">#EX2024051804</td>
+                                    <td style="font-family: monospace;">JD20240518002</td>
+                                    <td><span class="type-badge fresh">逾期未取</span></td>
+                                    <td>超过 3 天未取件</td>
+                                    <td>张三</td>
+                                    <td><span class="status-badge warning"><span class="status-dot"></span>待处理</span></td>
+                                    <td style="color: #64748b;">2024-05-17 11:45</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="handleException('EX2024051804')">
+                                            处理
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-type="damaged">
+                                    <td style="color: #94a3b8;">#EX2024051805</td>
+                                    <td style="font-family: monospace;">EMS20240518001</td>
+                                    <td><span class="type-badge normal">包裹破损</span></td>
+                                    <td>内件破损，已拍照留存</td>
+                                    <td>李四</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已解决</span></td>
+                                    <td style="color: #64748b;">2024-05-15 14:30</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="viewDetail('EX2024051805')">
+                                            查看
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-type="wrong">
+                                    <td style="color: #94a3b8;">#EX2024051806</td>
+                                    <td style="font-family: monospace;">YUNDA20240518001</td>
+                                    <td><span class="type-badge large">错发错派</span></td>
+                                    <td>分拣错误，已更正</td>
+                                    <td>王五</td>
+                                    <td><span class="status-badge success"><span class="status-dot"></span>已解决</span></td>
+                                    <td style="color: #64748b;">2024-05-14 10:00</td>
+                                    <td>
+                                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="viewDetail('EX2024051806')">
+                                            查看
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+
+        function switchExceptionTab(tabName) {
+            document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const rows = document.querySelectorAll('#exceptionList tr');
+            rows.forEach(row => {
+                const rowType = row.getAttribute('data-type');
+                row.style.display = tabName === 'total' ? '' : (rowType === tabName ? '' : 'none');
+            });
+        }
+
+        function searchException() {
+            const keyword = document.getElementById('searchKeyword').value.toLowerCase().trim();
+            const status = document.getElementById('filterStatus').value;
+
+            const rows = document.querySelectorAll('#exceptionList tr');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const id = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                const packageId = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const reporter = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+                const statusText = row.querySelector('td:nth-child(6)').textContent.toLowerCase();
+
+                let matchKeyword = !keyword || id.includes(keyword) || packageId.includes(keyword) || reporter.includes(keyword);
+                let matchStatus = !status || 
+                    (status === 'pending' && statusText.includes('待处理')) ||
+                    (status === 'processing' && statusText.includes('处理中')) ||
+                    (status === 'resolved' && statusText.includes('已解决'));
+
+                if (matchKeyword && matchStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            Toast.info(`找到 ${visibleCount} 条匹配记录`);
+        }
+
+        function resetSearch() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('filterStatus').value = '';
+
+            const rows = document.querySelectorAll('#exceptionList tr');
+            rows.forEach(row => row.style.display = '');
+
+            document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.sub-tab-btn[onclick="switchExceptionTab(\'total\')"]').classList.add('active');
+        }
+
+        function handleException(id) {
+            Toast.success(`正在处理异常 ${id}`);
+        }
+
+        function viewDetail(id) {
+            Toast.info(`查看异常 ${id} 详情`);
+        }
+    </script>
+</body>
+</html>

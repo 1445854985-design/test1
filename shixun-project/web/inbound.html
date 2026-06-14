@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递入库 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .type-btn {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .type-btn:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .type-btn.active {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 500;
+        }
+        .result-panel {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+        .result-panel.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #166534;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        .result-label {
+            color: #166534;
+            opacity: 0.7;
+        }
+        .result-value {
+            font-weight: 600;
+            color: #166534;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏（与dashboard相同） -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-send-group" onclick="toggleNavGroup('send')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">快递入库</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="two-col">
+                    <!-- 左侧：入库操作区 -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">扫码入库</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">包裹单号</label>
+                                    <div style="position: relative;">
+                                        <input type="text" class="form-input" id="packageId" placeholder="扫描或输入快递单号">
+                                        <button style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer;">
+                                            <iconify-icon icon="lucide:scan-line" width="18" height="18"></iconify-icon>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">收件人手机号</label>
+                                    <input type="text" class="form-input" id="receiverPhone" placeholder="请输入手机号">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">包裹分类</label>
+                                    <div class="type-selector">
+                                        <button class="type-btn active" onclick="selectType('normal')">普通</button>
+                                        <button class="type-btn" onclick="selectType('fresh')">生鲜</button>
+                                        <button class="type-btn" onclick="selectType('large')">大件</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">备注（可选）</label>
+                                    <textarea class="form-input" id="remark" rows="2" placeholder="如：易碎品、到付等"></textarea>
+                                </div>
+
+                                <button class="btn btn-primary btn-block" onclick="submitInbound()">
+                                    <iconify-icon icon="lucide:check"></iconify-icon>
+                                    确认入库
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 入库结果 -->
+                        <div class="result-panel" id="result-panel" style="margin-top: 24px;">
+                            <div class="result-header">
+                                <iconify-icon icon="lucide:check-circle-2" width="24" height="24"></iconify-icon>
+                                <span>入库成功</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">分配货架</span>
+                                <span class="result-value" id="result-shelf">B-08</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">取件码</span>
+                                <span class="result-value" style="font-size: 18px;" id="result-code">12-3-405</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">操作时间</span>
+                                <span class="result-value" id="result-time"></span>
+                            </div>
+                            <button class="btn btn-outline btn-block" style="margin-top: 16px;" onclick="printLabel()">
+                                <iconify-icon icon="lucide:printer"></iconify-icon>
+                                打印标签
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：入库记录列表 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">今日入库记录</h3>
+                            <span style="color: #64748b; font-size: 14px;">共 <strong id="total-count">5</strong> 件</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>包裹单号</th>
+                                        <th>分类</th>
+                                        <th>货架号</th>
+                                        <th>操作人</th>
+                                        <th>入库时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inbound-list">
+                                    <tr>
+                                        <td style="font-family: monospace;">SF1423889012</td>
+                                        <td><span class="type-badge normal">普通</span></td>
+                                        <td><strong>B-08</strong></td>
+                                        <td>张三</td>
+                                        <td style="color: #64748b;">10:45</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family: monospace;">JD9928311054</td>
+                                        <td><span class="type-badge fresh">生鲜</span></td>
+                                        <td><strong>A-12</strong></td>
+                                        <td>张三</td>
+                                        <td style="color: #64748b;">10:30</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family: monospace;">YT2024051801</td>
+                                        <td><span class="type-badge large">大件</span></td>
+                                        <td><strong>C-03</strong></td>
+                                        <td>李四</td>
+                                        <td style="color: #64748b;">09:15</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family: monospace;">ZTO887219934</td>
+                                        <td><span class="type-badge normal">普通</span></td>
+                                        <td><strong>B-15</strong></td>
+                                        <td>王五</td>
+                                        <td style="color: #64748b;">08:50</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family: monospace;">EMS112233445</td>
+                                        <td><span class="type-badge normal">普通</span></td>
+                                        <td><strong>B-02</strong></td>
+                                        <td>张三</td>
+                                        <td style="color: #64748b;">08:20</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let selectedType = 'normal';
+
+        function selectType(type) {
+            selectedType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        async function submitInbound() {
+            const packageId = document.getElementById('packageId').value.trim();
+            const phone = document.getElementById('receiverPhone').value.trim();
+            const remark = document.getElementById('remark').value.trim();
+
+            if (!Validator.required(packageId, '请输入包裹单号')) return;
+            if (!Validator.required(phone, '请输入收件人手机号')) return;
+
+            // 对接后端时调用真实API
+            // const result = await API.inbound.submit({
+            //     packageId,
+            //     phone,
+            //     type: selectedType,
+            //     remark
+            // });
+
+            // 模拟入库成功
+            const shelf = Utils.getShelfByType(selectedType);
+            const code = Utils.generatePickupCode();
+
+            // 显示结果
+            document.getElementById('result-shelf').textContent = shelf;
+            document.getElementById('result-code').textContent = Utils.formatCode(code);
+            document.getElementById('result-time').textContent = DateTime.formatTime();
+            document.getElementById('result-panel').classList.add('show');
+
+            // 添加到列表顶部
+            const list = document.getElementById('inbound-list');
+            const newRow = document.createElement('tr');
+            newRow.className = 'animate-in';
+            newRow.innerHTML = `
+                <td style="font-family: monospace;">${packageId}</td>
+                <td><span class="type-badge ${selectedType}">${Utils.getTypeName(selectedType)}</span></td>
+                <td><strong>${shelf}</strong></td>
+                <td>当前用户</td>
+                <td style="color: #64748b;">${DateTime.formatTime().slice(0, 5)}</td>
+            `;
+            list.insertBefore(newRow, list.firstChild);
+
+            // 更新计数
+            const countEl = document.getElementById('total-count');
+            countEl.textContent = parseInt(countEl.textContent) + 1;
+
+            Toast.success('包裹入库成功！');
+
+            // 清空表单
+            document.getElementById('packageId').value = '';
+            document.getElementById('receiverPhone').value = '';
+            document.getElementById('remark').value = '';
+        }
+
+        function printLabel() {
+            Toast.success('标签打印请求已发送');
+        }
+    </script>
+</body>
+</html>

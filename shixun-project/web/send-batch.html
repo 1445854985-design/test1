@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商批量寄件 - 驿站助手 Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <iconify-icon icon="lucide:package" width="28" height="28"></iconify-icon>
+                    <span class="logo-text">驿站助手 Pro</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-send-group">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item" id="nav-send-personal">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item active" id="nav-send-batch">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item" id="nav-send-records">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">电商批量寄件</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">批量录入寄件信息</h3>
+                        <div class="batch-actions">
+                            <button class="btn btn-outline" onclick="addBatchRow()">
+                                <iconify-icon icon="lucide:plus"></iconify-icon>
+                                添加一行
+                            </button>
+                            <button class="btn btn-outline" onclick="clearAllRows()">
+                                <iconify-icon icon="lucide:trash-2"></iconify-icon>
+                                清空全部
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="batchRows">
+                            <!-- 动态添加的行 -->
+                        </div>
+
+                        <button class="btn btn-primary btn-block" style="margin-top: 24px;" onclick="submitBatch()">
+                            <iconify-icon icon="lucide:upload"></iconify-icon>
+                            批量提交
+                        </button>
+
+                        <div class="result-table" id="batchResult" style="display: none;">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">批量导入结果</h3>
+                                    <span style="color: #64748b; font-size: 14px;">批次号：<strong id="batchId">BATCH20240518001</strong></span>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>序号</th>
+                                                <th>运单号</th>
+                                                <th>收件人</th>
+                                                <th>快递公司</th>
+                                                <th>状态</th>
+                                                <th>备注</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="batchResultList">
+                                            <!-- 结果列表 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let batchRowCount = 0;
+
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+
+        function addBatchRow() {
+            batchRowCount++;
+            const row = document.createElement('div');
+            row.className = 'batch-row';
+            row.dataset.index = batchRowCount;
+            row.innerHTML = `
+                <div class="batch-row-header">
+                    <span style="font-weight: 600;">第 ${batchRowCount} 行</span>
+                    <button class="btn btn-outline btn-sm" onclick="removeRow(${batchRowCount})">
+                        <iconify-icon icon="lucide:x"></iconify-icon>
+                        删除
+                    </button>
+                </div>
+                <div class="batch-row-content">
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                        <div class="form-group">
+                            <label class="form-label">寄件人</label>
+                            <input type="text" class="form-input" id="senderName${batchRowCount}" placeholder="寄件人姓名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">寄件电话</label>
+                            <input type="text" class="form-input" id="senderPhone${batchRowCount}" placeholder="手机号" maxlength="11">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">收件人</label>
+                            <input type="text" class="form-input" id="receiverName${batchRowCount}" placeholder="收件人姓名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">收件电话</label>
+                            <input type="text" class="form-input" id="receiverPhone${batchRowCount}" placeholder="手机号" maxlength="11">
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / 3;">
+                            <label class="form-label">收件地址</label>
+                            <input type="text" class="form-input" id="receiverAddress${batchRowCount}" placeholder="详细地址">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">快递公司</label>
+                            <select class="form-select" id="company${batchRowCount}">
+                                <option value="">请选择</option>
+                                <option value="SF">顺丰速运</option>
+                                <option value="YTO">圆通速递</option>
+                                <option value="ZTO">中通快递</option>
+                                <option value="STO">申通快递</option>
+                                <option value="JD">京东物流</option>
+                                <option value="EMS">EMS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">重量 (kg)</label>
+                            <input type="number" class="form-input" id="weight${batchRowCount}" placeholder="重量" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('batchRows').appendChild(row);
+        }
+
+        function removeRow(index) {
+            const row = document.querySelector(`.batch-row[data-index="${index}"]`);
+            if (row) row.remove();
+        }
+
+        function clearAllRows() {
+            document.getElementById('batchRows').innerHTML = '';
+            batchRowCount = 0;
+        }
+
+        function submitBatch() {
+            const rows = document.querySelectorAll('.batch-row');
+            if (rows.length === 0) {
+                Toast.error('请至少添加一行寄件信息');
+                return;
+            }
+
+            const results = [];
+            let successCount = 0;
+            let failCount = 0;
+
+            rows.forEach((row, index) => {
+                const senderName = document.getElementById(`senderName${row.dataset.index}`).value;
+                const senderPhone = document.getElementById(`senderPhone${row.dataset.index}`).value;
+                const receiverName = document.getElementById(`receiverName${row.dataset.index}`).value;
+                const receiverPhone = document.getElementById(`receiverPhone${row.dataset.index}`).value;
+                const receiverAddress = document.getElementById(`receiverAddress${row.dataset.index}`).value;
+                const company = document.getElementById(`company${row.dataset.index}`).value;
+                const weight = document.getElementById(`weight${row.dataset.index}`).value;
+
+                if (!senderName || !senderPhone || !receiverName || !receiverPhone || !receiverAddress || !company || !weight) {
+                    results.push({
+                        index: index + 1,
+                        waybillNo: '-',
+                        receiver: receiverName || '未填写',
+                        company: company || '未选择',
+                        status: 'fail',
+                        remark: '信息填写不完整'
+                    });
+                    failCount++;
+                } else {
+                    results.push({
+                        index: index + 1,
+                        waybillNo: Utils.generateWaybillNo(company),
+                        receiver: receiverName,
+                        company: Utils.getCompanyName(company),
+                        status: 'success',
+                        remark: '成功'
+                    });
+                    successCount++;
+                }
+            });
+
+            document.getElementById('batchResult').style.display = 'block';
+            document.getElementById('batchId').textContent = 'BATCH' + Date.now();
+
+            const list = document.getElementById('batchResultList');
+            list.innerHTML = '';
+            results.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.index}</td>
+                    <td style="font-family: monospace;">${item.waybillNo}</td>
+                    <td>${item.receiver}</td>
+                    <td>${item.company}</td>
+                    <td>${item.status === 'success' ? '<span class="status-badge success"><span class="status-dot"></span>成功</span>' : '<span class="status-badge danger"><span class="status-dot"></span>失败</span>'}</td>
+                    <td style="color: ${item.status === 'success' ? '#10b981' : '#dc2626'};">${item.remark}</td>
+                `;
+                list.appendChild(tr);
+            });
+
+            Toast.success(`批量提交完成！成功 ${successCount} 条，失败 ${failCount} 条`);
+        }
+
+        // 页面加载时添加一行
+        document.addEventListener('DOMContentLoaded', () => {
+            addBatchRow();
+            addBatchRow();
+        });
+    </script>
+</body>
+</html>

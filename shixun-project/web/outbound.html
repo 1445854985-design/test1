@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户取件 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .package-detail {
+            max-width: 600px;
+            margin: 24px auto;
+            display: none;
+        }
+        .package-detail.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            background-color: #f8fafc;
+        }
+        .detail-body {
+            padding: 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .detail-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .detail-value {
+            font-weight: 500;
+        }
+        .fee-panel {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            display: none;
+        }
+        .fee-panel.show {
+            display: block;
+        }
+        .fee-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #dc2626;
+        }
+        .fee-desc {
+            font-size: 12px;
+            color: #991b1b;
+            margin-top: 4px;
+        }
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            padding: 24px;
+            border-top: 1px solid #f1f5f9;
+            background-color: #f8fafc;
+        }
+        .empty-list {
+            padding: 40px;
+            text-align: center;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-send-group" onclick="toggleNavGroup('send')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception-list.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception-report.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception-feedback.html" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">用户取件</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 搜索取件码 -->
+                <div class="card search-box">
+                    <div class="card-body" style="text-align: center;">
+                        <h3 style="margin-bottom: 8px;">请输入取件码</h3>
+                        <p style="color: #64748b; font-size: 14px; margin-bottom: 24px;">支持 6位取件码 或 手机后4位</p>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" class="form-input" id="pickupCode" placeholder="例如：888-999" style="text-align: center; font-size: 18px; font-weight: bold; letter-spacing: 2px;">
+                            <button class="btn btn-dark" onclick="searchPackage()">查询</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 包裹详情 -->
+                <div class="card package-detail" id="package-detail">
+                    <div class="detail-header">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 48px; height: 48px; background-color: #3b82f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                                <iconify-icon icon="lucide:package" width="24" height="24"></iconify-icon>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #64748b;">包裹单号</div>
+                                <div style="font-weight: 600; font-family: monospace;" id="detail-id">SF20240518001</div>
+                            </div>
+                        </div>
+                        <span class="status-badge danger" id="detail-status">
+                            <span class="status-dot"></span>已逾期
+                        </span>
+                    </div>
+                    <div class="detail-body">
+                        <div>
+                            <div class="detail-row">
+                                <span class="detail-label">收件人</span>
+                                <span class="detail-value" id="detail-receiver">李*强 (138****8888)</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">所在货架</span>
+                                <span class="detail-value" id="detail-shelf">B-08</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">入库时间</span>
+                                <span class="detail-value" id="detail-intime">2024-05-16 09:00</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">存放时长</span>
+                                <span class="detail-value" style="color: #f59e0b;" id="detail-duration">50 小时</span>
+                            </div>
+                        </div>
+                        <div class="fee-panel" id="fee-panel">
+                            <div style="font-size: 14px; color: #991b1b; margin-bottom: 4px;">逾期保管费</div>
+                            <div class="fee-amount">¥ <span id="fee-amount">2.00</span></div>
+                            <div class="fee-desc">计费规则：超24小时，1元/天</div>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-outline" style="flex: 1;" onclick="resetSearch()">取消</button>
+                        <button class="btn btn-success" style="flex: 2;" onclick="confirmPickup()">
+                            <iconify-icon icon="lucide:check"></iconify-icon>
+                            确认取件并核销
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 今日取件记录 -->
+                <div class="card" style="margin-top: 32px;">
+                    <div class="card-header">
+                        <h3 class="card-title">今日取件记录</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>取件码</th>
+                                    <th>包裹单号</th>
+                                    <th>手机号</th>
+                                    <th>逾期费用</th>
+                                    <th>取件时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pickup-list">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-list">
+                                            <iconify-icon icon="lucide:inbox" width="48" height="48" style="color: #cbd5e1; margin-bottom: 12px;"></iconify-icon>
+                                            <p>暂无取件记录</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentPackage = null;
+
+        async function searchPackage() {
+            const code = document.getElementById('pickupCode').value.trim();
+
+            if (!Validator.required(code, '请输入取件码')) return;
+
+            // 对接后端时调用真实API
+            // const result = await API.outbound.verifyCode(code);
+            // if (result.success) {
+            //     currentPackage = result.data;
+            //     showPackageDetail(currentPackage);
+            // }
+
+            // 模拟查询成功（使用测试取件码 888-999）
+            if (code === '888-999' || code === '1234') {
+                currentPackage = {
+                    packageId: 'SF20240518001',
+                    receiver: '李*强',
+                    phone: '138****8888',
+                    shelf: 'B-08',
+                    inTime: '2024-05-16 09:00',
+                    duration: '50 小时',
+                    overdue: true,
+                    fee: 2.00
+                };
+                showPackageDetail(currentPackage);
+            } else {
+                Toast.error('未找到该取件码对应的包裹');
+            }
+        }
+
+        function showPackageDetail(data) {
+            document.getElementById('detail-id').textContent = data.packageId;
+            document.getElementById('detail-receiver').textContent = `${data.receiver} (${data.phone})`;
+            document.getElementById('detail-shelf').textContent = data.shelf;
+            document.getElementById('detail-intime').textContent = data.inTime;
+            document.getElementById('detail-duration').textContent = data.duration;
+
+            // 处理逾期状态
+            const statusEl = document.getElementById('detail-status');
+            const feePanel = document.getElementById('fee-panel');
+
+            if (data.overdue) {
+                statusEl.className = 'status-badge danger';
+                statusEl.innerHTML = '<span class="status-dot"></span>已逾期';
+                document.getElementById('detail-duration').style.color = '#dc2626';
+                document.getElementById('fee-amount').textContent = data.fee.toFixed(2);
+                feePanel.classList.add('show');
+            } else {
+                statusEl.className = 'status-badge success';
+                statusEl.innerHTML = '<span class="status-dot"></span>正常';
+                document.getElementById('detail-duration').style.color = '#64748b';
+                feePanel.classList.remove('show');
+            }
+
+            document.getElementById('package-detail').classList.add('show');
+        }
+
+        function resetSearch() {
+            document.getElementById('pickupCode').value = '';
+            document.getElementById('package-detail').classList.remove('show');
+            currentPackage = null;
+        }
+
+        async function confirmPickup() {
+            if (!currentPackage) return;
+
+            // 对接后端时调用真实API
+            // const result = await API.outbound.confirm(currentPackage.packageId, currentPackage.fee);
+
+            // 添加到取件记录
+            const list = document.getElementById('pickup-list');
+
+            // 如果是第一条记录，清空空状态
+            if (list.querySelector('.empty-list')) {
+                list.innerHTML = '';
+            }
+
+            const newRow = document.createElement('tr');
+            newRow.className = 'animate-in';
+            newRow.innerHTML = `
+                <td style="font-weight: 600; color: #3b82f6;">${document.getElementById('pickupCode').value}</td>
+                <td style="font-family: monospace;">${currentPackage.packageId}</td>
+                <td>${currentPackage.phone}</td>
+                <td style="font-weight: 600; color: ${currentPackage.fee > 0 ? '#dc2626' : '#16a34a'};">${currentPackage.fee > 0 ? '¥' + currentPackage.fee.toFixed(2) : '无'}</td>
+                <td style="color: #64748b;">${DateTime.formatTime().slice(0, 5)}</td>
+            `;
+            list.insertBefore(newRow, list.firstChild);
+
+            Toast.success('取件核销成功！');
+            resetSearch();
+        }
+    </script>
+</body>
+</html>

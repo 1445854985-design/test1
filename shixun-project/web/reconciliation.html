@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对账管理 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .summary-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .summary-unit {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-left: 4px;
+        }
+        @media (max-width: 1024px) {
+            .stats-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <a href="send.html" class="nav-item" id="nav-send">
+                    <iconify-icon icon="lucide:send"></iconify-icon>
+                    <span>寄件管理</span>
+                </a>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <a href="exception.html" class="nav-item" id="nav-exception">
+                    <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                    <span>异常管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">对账管理</h1>
+                <div class="top-actions">
+                    <button class="btn btn-outline" onclick="window.print()" style="padding: 8px 16px;">
+                        <iconify-icon icon="lucide:printer" width="18" height="18"></iconify-icon>
+                        打印
+                    </button>
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 筛选条件 -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="filter-bar">
+                            <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
+                                <label class="form-label">快递公司</label>
+                                <select class="form-select" id="companySelect">
+                                    <option value="">全部公司</option>
+                                    <option value="SF">顺丰速运</option>
+                                    <option value="YTO">圆通速递</option>
+                                    <option value="ZTO">中通快递</option>
+                                    <option value="STO">申通快递</option>
+                                    <option value="JD">京东物流</option>
+                                    <option value="EMS">EMS</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
+                                <label class="form-label">开始日期</label>
+                                <input type="date" class="form-input" id="startDate">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
+                                <label class="form-label">结束日期</label>
+                                <input type="date" class="form-input" id="endDate">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; min-width: 120px;">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-primary" onclick="queryStats()" style="width: 100%;">
+                                    <iconify-icon icon="lucide:search"></iconify-icon>
+                                    查询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计摘要 -->
+                <div class="stats-summary" id="statsSummary" style="display: none;">
+                    <div class="summary-card">
+                        <div class="summary-label">派件总量</div>
+                        <div class="summary-value" id="deliveryCount">0<span class="summary-unit">件</span></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">寄件总量</div>
+                        <div class="summary-value" id="sendCount">0<span class="summary-unit">件</span></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">派件费用</div>
+                        <div class="summary-value" style="color: #16a34a;" id="deliveryFee">¥0.00</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">寄件费用</div>
+                        <div class="summary-value" style="color: #f59e0b;" id="sendFee">¥0.00</div>
+                    </div>
+                </div>
+
+                <!-- 派件统计 -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">派件统计</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>快递单号范围</th>
+                                    <th>入库数量</th>
+                                    <th>取件数量</th>
+                                    <th>待取件数</th>
+                                    <th>逾期数量</th>
+                                    <th>操作人</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deliveryList">
+                                <tr>
+                                    <td>2024-05-18</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF1423889001 ~ SF1423889050</td>
+                                    <td>50</td>
+                                    <td>35</td>
+                                    <td>15</td>
+                                    <td>2</td>
+                                    <td>张三</td>
+                                </tr>
+                                <tr>
+                                    <td>2024-05-17</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF1423888950 ~ SF1423889000</td>
+                                    <td>50</td>
+                                    <td>48</td>
+                                    <td>2</td>
+                                    <td>0</td>
+                                    <td>李四</td>
+                                </tr>
+                                <tr>
+                                    <td>2024-05-16</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF1423888900 ~ SF1423888949</td>
+                                    <td>49</td>
+                                    <td>49</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>王五</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 寄件统计 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">寄件统计</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>运单号范围</th>
+                                    <th>寄件数量</th>
+                                    <th>总重量</th>
+                                    <th>总费用</th>
+                                    <th>已揽收</th>
+                                    <th>已签收</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sendList">
+                                <tr>
+                                    <td>2024-05-18</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF20240518001 ~ SF20240518015</td>
+                                    <td>15</td>
+                                    <td>45.5 kg</td>
+                                    <td style="color: #dc2626;">¥285.00</td>
+                                    <td>12</td>
+                                    <td>3</td>
+                                </tr>
+                                <tr>
+                                    <td>2024-05-17</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF20240517020 ~ SF20240517035</td>
+                                    <td>15</td>
+                                    <td>38.2 kg</td>
+                                    <td style="color: #dc2626;">¥245.00</td>
+                                    <td>15</td>
+                                    <td>10</td>
+                                </tr>
+                                <tr>
+                                    <td>2024-05-16</td>
+                                    <td style="font-family: monospace; font-size: 12px;">SF20240516010 ~ SF20240516025</td>
+                                    <td>15</td>
+                                    <td>52.0 kg</td>
+                                    <td style="color: #dc2626;">¥320.00</td>
+                                    <td>15</td>
+                                    <td>15</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 设置默认日期范围为最近 7 天
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('endDate').valueAsDate = today;
+            document.getElementById('startDate').valueAsDate = lastWeek;
+        });
+
+        function queryStats() {
+            const company = document.getElementById('companySelect').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            if (!startDate || !endDate) {
+                Toast.error('请选择日期范围');
+                return;
+            }
+
+            // 模拟查询
+            document.getElementById('statsSummary').style.display = 'grid';
+            document.getElementById('deliveryCount').innerHTML = '150<span class="summary-unit">件</span>';
+            document.getElementById('sendCount').innerHTML = '45<span class="summary-unit">件</span>';
+            document.getElementById('deliveryFee').textContent = '¥1,250.00';
+            document.getElementById('sendFee').textContent = '¥850.00';
+
+            Toast.success('查询成功');
+            // 实际项目中调用 API 查询
+        }
+
+        // 页面加载时自动查询一次
+        setTimeout(() => {
+            queryStats();
+        }, 500);
+    </script>
+</body>
+</html>

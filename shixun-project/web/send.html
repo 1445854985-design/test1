@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寄件管理 - 快递驿站管理系统</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+    <script src="js/common.js"></script>
+    <style>
+        .tab-container {
+            margin-bottom: 24px;
+        }
+        .tab-header {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            color: #3b82f6;
+        }
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        .tab-content {
+            display: none;
+            padding: 24px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .batch-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #f8fafc;
+        }
+        .batch-row .form-group {
+            margin-bottom: 0;
+        }
+        .batch-row .form-input {
+            font-size: 13px;
+            padding: 8px;
+        }
+        .batch-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .result-table {
+            margin-top: 24px;
+        }
+        .success-row {
+            background-color: #f0fdf4;
+        }
+        .error-row {
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <iconify-icon icon="lucide:package-check" width="24" height="24"></iconify-icon>
+                <span>驿站助手 Pro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                    <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+                    <span>工作台</span>
+                </a>
+                <a href="inbound.html" class="nav-item" id="nav-inbound">
+                    <iconify-icon icon="lucide:box-select"></iconify-icon>
+                    <span>快递入库</span>
+                </a>
+                <a href="outbound.html" class="nav-item" id="nav-outbound">
+                    <iconify-icon icon="lucide:key-round"></iconify-icon>
+                    <span>用户取件</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header active expanded" id="nav-send-group">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:send"></iconify-icon>
+                            <span>寄件管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content expanded" id="nav-send-content">
+                        <a href="send.html" class="nav-sub-item active" id="nav-send-personal">
+                            <iconify-icon icon="lucide:user" width="14" height="14"></iconify-icon>
+                            <span>普通用户寄件</span>
+                        </a>
+                        <a href="send-batch.html" class="nav-sub-item" id="nav-send-batch">
+                            <iconify-icon icon="lucide:users" width="14" height="14"></iconify-icon>
+                            <span>电商批量寄件</span>
+                        </a>
+                        <a href="send-records.html" class="nav-sub-item" id="nav-send-records">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>寄件记录</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="query.html" class="nav-item" id="nav-query">
+                    <iconify-icon icon="lucide:search"></iconify-icon>
+                    <span>快递查询</span>
+                </a>
+                <a href="reconciliation.html" class="nav-item" id="nav-reconciliation">
+                    <iconify-icon icon="lucide:file-check"></iconify-icon>
+                    <span>对账管理</span>
+                </a>
+                <a href="inventory.html" class="nav-item" id="nav-inventory">
+                    <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                    <span>库存盘点</span>
+                </a>
+                <div class="nav-group">
+                    <div class="nav-group-header" id="nav-exception-group" onclick="toggleNavGroup('exception')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                            <span>异常管理</span>
+                        </div>
+                        <iconify-icon icon="lucide:chevron-right" class="expand-icon" width="16" height="16"></iconify-icon>
+                    </div>
+                    <div class="nav-group-content" id="nav-exception-content">
+                        <a href="exception.html?tab=list" class="nav-sub-item">
+                            <iconify-icon icon="lucide:list" width="14" height="14"></iconify-icon>
+                            <span>异常列表</span>
+                        </a>
+                        <a href="exception.html?tab=report" class="nav-sub-item">
+                            <iconify-icon icon="lucide:flag" width="14" height="14"></iconify-icon>
+                            <span>异常上报</span>
+                        </a>
+                        <a href="exception.html?tab=feedback" class="nav-sub-item">
+                            <iconify-icon icon="lucide:message-circle" width="14" height="14"></iconify-icon>
+                            <span>用户评价/投诉</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <iconify-icon icon="lucide:user" width="20" height="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="user-name">管理员</div>
+                        <div class="user-id">工号：admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">寄件管理</h1>
+                <div class="top-actions">
+                    <span class="date-display" id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- 个人寄件 -->
+                <div id="tab-personal">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">填写寄件信息</h3>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                                    <div class="form-group">
+                                        <label class="form-label">寄件人姓名</label>
+                                        <input type="text" class="form-input" id="senderName" placeholder="请输入寄件人姓名">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">寄件人电话</label>
+                                        <input type="text" class="form-input" id="senderPhone" placeholder="请输入寄件人电话" maxlength="11">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">收件人姓名</label>
+                                        <input type="text" class="form-input" id="receiverName" placeholder="请输入收件人姓名">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">收件人电话</label>
+                                        <input type="text" class="form-input" id="receiverPhone" placeholder="请输入收件人电话" maxlength="11">
+                                    </div>
+                                    <div class="form-group" style="grid-column: 1 / -1;">
+                                        <label class="form-label">收件地址</label>
+                                        <input type="text" class="form-input" id="receiverAddress" placeholder="请输入详细收件地址">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">快递公司</label>
+                                        <select class="form-select" id="company">
+                                            <option value="">请选择快递公司</option>
+                                            <option value="SF">顺丰速运</option>
+                                            <option value="YTO">圆通速递</option>
+                                            <option value="ZTO">中通快递</option>
+                                            <option value="STO">申通快递</option>
+                                            <option value="JD">京东物流</option>
+                                            <option value="EMS">EMS</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">包裹重量 (kg)</label>
+                                        <input type="number" class="form-input" id="weight" placeholder="请输入重量" step="0.1">
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 24px; padding: 16px; background-color: #f8fafc; border-radius: 8px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <div style="font-size: 14px; color: #64748b;">预估运费</div>
+                                            <div style="font-size: 24px; font-weight: 700; color: #dc2626;">¥ <span id="estimatedFee">0.00</span></div>
+                                        </div>
+                                        <button class="btn btn-primary" onclick="calculateFee()">
+                                            <iconify-icon icon="lucide:calculator"></iconify-icon>
+                                            计算运费
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-top: 24px;">
+                                    <label class="form-label">备注（可选）</label>
+                                    <textarea class="form-input" id="remark" rows="2" placeholder="如：易碎品、贵重物品等"></textarea>
+                                </div>
+
+                                <button class="btn btn-primary btn-block" style="margin-top: 24px;" onclick="submitOrder()">
+                                    <iconify-icon icon="lucide:circle-check"></iconify-icon>
+                                    生成运单并打印
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function calculateFee() {
+            const company = document.getElementById('company').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+
+            if (!company) {
+                Toast.error('请选择快递公司');
+                return;
+            }
+            if (!weight || weight <= 0) {
+                Toast.error('请输入有效的重量');
+                return;
+            }
+
+            const baseRates = {
+                'SF': 12,
+                'YTO': 8,
+                'ZTO': 8,
+                'STO': 8,
+                'JD': 10,
+                'EMS': 15
+            };
+
+            const baseRate = baseRates[company] || 10;
+            const fee = weight <= 1 ? baseRate : baseRate + (weight - 1) * 5;
+            
+            document.getElementById('estimatedFee').textContent = fee.toFixed(2);
+            Toast.success('运费计算完成');
+        }
+
+        function submitOrder() {
+            const senderName = document.getElementById('senderName').value.trim();
+            const senderPhone = document.getElementById('senderPhone').value.trim();
+            const receiverName = document.getElementById('receiverName').value.trim();
+            const receiverPhone = document.getElementById('receiverPhone').value.trim();
+            const receiverAddress = document.getElementById('receiverAddress').value.trim();
+            const company = document.getElementById('company').value;
+            const weight = document.getElementById('weight').value;
+
+            if (!Validator.required(senderName, '请输入寄件人姓名')) return;
+            if (!Validator.required(senderPhone, '请输入寄件人电话')) return;
+            if (!Validator.required(receiverName, '请输入收件人姓名')) return;
+            if (!Validator.required(receiverPhone, '请输入收件人电话')) return;
+            if (!Validator.required(receiverAddress, '请输入收件地址')) return;
+            if (!Validator.required(company, '请选择快递公司')) return;
+            if (!Validator.required(weight, '请输入包裹重量')) return;
+
+            const trackingNumber = company + Date.now();
+            Toast.success(`运单生成成功！运单号：${trackingNumber}`);
+            
+            setTimeout(() => {
+                Toast.success('正在打印电子面单...');
+            }, 1000);
+        }
+
+        function toggleNavGroup(groupName) {
+            const header = document.getElementById(`nav-${groupName}-group`);
+            const content = document.getElementById(`nav-${groupName}-content`);
+            if (header) header.classList.toggle('expanded');
+            if (content) content.classList.toggle('expanded');
+        }
+    </script>
+</body>
+</html>
